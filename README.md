@@ -32,7 +32,11 @@ Install the **Live Server** extension, right-click `index.html` → **Open with 
 
 ### Option 4 — Direct file open
 
-Double-click `index.html`. Note: some browsers restrict `fetch()` for local files (CORS), so a local server is preferred for geocoding search.
+Double-click `index.html`.
+
+> Warning: Cesium asset loading and Ion requests may fail when the app is opened via `file://` in the browser. For reliable behavior, use a local HTTP server.
+
+Note: some browsers restrict `fetch()` for local files (CORS), so a local server is preferred for geocoding search.
 
 ---
 

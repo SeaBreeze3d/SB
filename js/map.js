@@ -6,7 +6,8 @@
 'use strict';
 
 // ─── Configuration ────────────────────────────────────────
-const CESIUM_ION_TOKEN = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiI5YmFkZThiOS01OWFkLTQxMGYtOTVlOS0yZmM5OGI0ZDgzNzMiLCJpZCI6MzcwOTI2LCJpYXQiOjE3NzU4NDIyNjl9.SciSacMIEfsV8_D-E4IpVHQ1Zg9JtD5DIIxX5EshIMo';
+const CESIUM_ION_TOKEN = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiI4ZjdhMjBhOS0zOGIzLTQ0YTktOTBiMC0xMGEzMjgwYTcxZjciLCJpZCI6MzcwOTI2LCJpYXQiOjE3Njk0MjQ3NjJ9.4RVNeEO-mM_8QZKzvTP0FCjtyPzNrdqxJ2NJsIeHNKk';
+const CESIUM_ION_TOKEN_FALLBACK = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiI5YmFkZThiOS01OWFkLTQxMGYtOTVlOS0yZmM5OGI0ZDgzNzMiLCJpZCI6MzcwOTI2LCJpYXQiOjE3NzU4NDIyNjl9.SciSacMIEfsV8_D-E4IpVHQ1Zg9JtD5DIIxX5EshIMo';
 const KML_ASSET_ID = 4599391;
 
 // ─── State ────────────────────────────────────────────────
@@ -33,6 +34,13 @@ function hideLoadingScreen() {
   }
 }
 
+async function loadKmlDataSource(resource, options, timeoutMs = 18000) {
+  return Promise.race([
+    Cesium.KmlDataSource.load(resource, options),
+    new Promise((_, reject) => setTimeout(() => reject(new Error('KML asset load timed out')), timeoutMs))
+  ]);
+}
+
 // ─── Initialize Cesium ────────────────────────────────────
 async function initCesium() {
   var container = document.getElementById('cesium-container');
@@ -49,7 +57,15 @@ async function initCesium() {
   try {
     setLoadingProgress(10, 'Setting up Cesium Ion...');
 
-    // Set token — exactly like user's working code
+    if (window.location.protocol === 'file:') {
+      const warningMessage = 'Do not open app.html directly. Run a local HTTP server instead (example: python -m http.server 8080).';
+      Toast.error('File:// opening is not supported by Cesium.', 8000);
+      setLoadingProgress(100, warningMessage);
+      const status = document.getElementById('loading-status');
+      if (status) status.textContent = warningMessage;
+      return;
+    }
+
     Cesium.Ion.defaultAccessToken = CESIUM_ION_TOKEN;
 
     setLoadingProgress(30, 'Creating viewer...');
@@ -91,23 +107,40 @@ async function initCesium() {
 
     setLoadingProgress(50, 'Loading KML data...');
 
-    // Load KML — exactly like user's working code
+    async function tryLoadKml(token) {
+      Cesium.Ion.defaultAccessToken = token;
+      return Promise.race([
+        (async function () {
+          var resource = await Cesium.IonResource.fromAssetId(KML_ASSET_ID);
+          return await loadKmlDataSource(resource, {
+            camera: viewer.scene.camera,
+            canvas: viewer.scene.canvas
+          });
+        })(),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('KML asset load timed out')), 18000))
+      ]);
+    }
+
     try {
-      var resource = await Cesium.IonResource.fromAssetId(KML_ASSET_ID);
-      customDataSource = await Cesium.KmlDataSource.load(resource, {
-        camera: viewer.scene.camera,
-        canvas: viewer.scene.canvas
-      });
+      customDataSource = await tryLoadKml(CESIUM_ION_TOKEN);
       await viewer.dataSources.add(customDataSource);
       setLoadingProgress(80, 'Zooming to data...');
       await viewer.zoomTo(customDataSource);
     } catch (e) {
-      console.error('KML load failed:', e);
-      // Fallback — show Earth overview
-      viewer.camera.flyTo({
-        destination: Cesium.Cartesian3.fromDegrees(49.87, 40.41, 500000),
-        duration: 0
-      });
+      console.warn('KML load failed with primary token:', e);
+      try {
+        customDataSource = await tryLoadKml(CESIUM_ION_TOKEN_FALLBACK);
+        await viewer.dataSources.add(customDataSource);
+        setLoadingProgress(80, 'Zooming to data...');
+        await viewer.zoomTo(customDataSource);
+      } catch (fallbackError) {
+        console.error('KML load failed with fallback token:', fallbackError);
+        Toast.error('KML asset yüklənmədi. Token və icazələrinizi yoxlayın.', 8000);
+        viewer.camera.flyTo({
+          destination: Cesium.Cartesian3.fromDegrees(49.87, 40.41, 500000),
+          duration: 0
+        });
+      }
     }
 
     setLoadingProgress(100, 'Ready');
