@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SeaBreeze — Map Explorer</title>
+  <meta name="description" content="SeaBreeze Geospatial Platform — Interactive 3D map powered by Cesium Ion" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+  <!-- CesiumJS CDN -->
+  <link rel="stylesheet" href="https://cesium.com/downloads/cesiumjs/releases/1.119/Build/Cesium/Widgets/widgets.css" />
+  <script src="https://cesium.com/downloads/cesiumjs/releases/1.119/Build/Cesium/Cesium.js"></script>
+
+  <!-- App Styles -->
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+
+<!-- ─────────────────────────────────────── APP PAGE ─── -->
+<div id="app-page" class="page">
+
+  <!-- ─── HEADER ──────────────────────────────────────── -->
+  <header class="app-header" role="banner">
+
+    <!-- Brand -->
+    <div class="header-brand">
+      <div class="header-brand-icon">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M3.5 18.5c1.5 0 2.5-.5 3.5-1s2-1 3.5-1 2.5.5 3.5 1 2 1 3.5 1 2.5-.5 3.5-1v2c-1 .5-2 1-3.5 1s-2.5-.5-3.5-1-2-1-3.5-1-2.5.5-3.5 1-2 1-3.5 1v-2c1-.5 2-1 3.5-1z"/>
+          <path d="M3.5 14c1.5 0 2.5.5 3.5 1s2 1 3.5 1 2.5-.5 3.5-1 2-1 3.5-1 2.5.5 3.5 1v-2c-1-.5-2-1-3.5-1s-2.5.5-3.5 1-2 1-3.5 1-2.5-.5-3.5-1-2-1-3.5-1v2c1 .5 2 1 3.5 1z"/>
+          <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8z" opacity="0.3"/>
+        </svg>
+      </div>
+      <span class="header-brand-name">SeaBreeze</span>
+    </div>
+
+    <div class="header-divider"></div>
+
+    <!-- Nav -->
+    <nav class="header-nav" aria-label="Main navigation">
+      <button class="nav-item active" id="nav-map" data-view="map">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></svg>
+        Map
+      </button>
+      <button class="nav-item" id="nav-data">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
+        Analytics
+      </button>
+      <button class="nav-item" id="nav-share">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92 1.61 0 2.92-1.31 2.92-2.92s-1.31-2.92-2.92-2.92z"/></svg>
+        Share
+      </button>
+    </nav>
+
+    <div class="header-spacer"></div>
+
+    <!-- Scene mode controls -->
+    <div class="scene-controls" role="group" aria-label="Scene mode">
+      <button class="scene-btn" id="mode-2d" data-mode="2D">2D</button>
+      <button class="scene-btn active" id="mode-3d" data-mode="3D">3D</button>
+      <button class="scene-btn" id="mode-cv" data-mode="CV">CV</button>
+    </div>
+
+    <div class="header-divider"></div>
+
+    <!-- User menu -->
+    <div style="position: relative;">
+      <button class="header-user" id="user-menu-btn" aria-expanded="false" aria-haspopup="true">
+        <div class="user-avatar" id="user-avatar-initials">ZM</div>
+        <div class="user-info">
+          <span class="user-name" id="header-user-name">Zaur Mammadov</span>
+          <span class="user-role">Geospatial Analyst</span>
+        </div>
+        <svg class="user-chevron" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M7 10l5 5 5-5z"/>
+        </svg>
+      </button>
+
+      <!-- Dropdown -->
+      <div class="user-dropdown hidden" id="user-dropdown" role="menu">
+        <div class="dropdown-header">
+          <div class="dropdown-user-name" id="dropdown-user-name">Zaur Mammadov</div>
+          <div class="dropdown-user-email" id="dropdown-user-email">mammadov.zaur@seabreeze.az</div>
+        </div>
+        <div class="dropdown-items">
+          <button class="dropdown-item" role="menuitem">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+            Profile Settings
+          </button>
+          <button class="dropdown-item" role="menuitem">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+            Workspace Settings
+          </button>
+          <button class="dropdown-item" role="menuitem">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+            Notifications
+          </button>
+          <div class="dropdown-separator"></div>
+          <button class="dropdown-item" role="menuitem">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 17h2v-6h-2v6zm1-15C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zM11 9h2V7h-2v2z"/></svg>
+            Documentation
+          </button>
+          <div class="dropdown-separator"></div>
+          <button class="dropdown-item danger" id="logout-btn" role="menuitem">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/></svg>
+            Sign Out
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </header>
+
+  <!-- ─── APP BODY ────────────────────────────────────── -->
+  <div class="app-body">
+
+    <!-- ─── SIDEBAR ─────────────────────────────────── -->
+    <aside class="app-sidebar" id="app-sidebar" aria-label="Layer panel">
+
+      <div class="sidebar-header">
+        <span class="sidebar-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="opacity:0.6;margin-right:6px;vertical-align:middle;">
+            <path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm3.5-9c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zm-7 0c.83 0 1.5-.67 1.5-1.5S9.33 8 8.5 8 7 8.67 7 9.5 7.67 11 8.5 11zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z"/>
+          </svg>
+          Layers
+        </span>
+        <div class="sidebar-actions">
+          <button class="btn btn-ghost btn-icon" id="add-layer-btn" data-tooltip="Add Layer" aria-label="Add layer">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
+          </button>
+          <button class="btn btn-ghost btn-icon" id="sidebar-close-btn" data-tooltip="Close Panel" aria-label="Close panel">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="sidebar-tabs" role="tablist">
+        <button class="sidebar-tab active" role="tab" data-tab="layers" aria-selected="true">Layers</button>
+        <button class="sidebar-tab" role="tab" data-tab="info" aria-selected="false">Info</button>
+        <button class="sidebar-tab" role="tab" data-tab="legend" aria-selected="false">Legend</button>
+      </div>
+
+      <!-- Tab Content: Layers -->
+      <div class="sidebar-content" id="tab-layers" role="tabpanel">
+
+        <div class="layer-section-label">Base Layers</div>
+
+        <!-- Basemap selector (radio) -->
+        <div class="layer-item" id="layer-basemap-selector" style="cursor:default;">
+          <div class="layer-header" style="padding:10px 12px 6px;">
+            <div class="layer-icon" style="background:rgba(46,168,224,0.15);">🗺️</div>
+            <div class="layer-info">
+              <div class="layer-name">Base Imagery</div>
+              <div class="layer-type">Select active basemap</div>
+            </div>
+          </div>
+          <div class="layer-controls" style="padding:4px 12px 10px;display:flex;flex-direction:column;gap:6px;">
+            <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-secondary);cursor:pointer;">
+              <input type="radio" name="basemap" value="bing" checked style="accent-color:var(--teal-400);cursor:pointer;" />
+              🛰️ Bing Aerial (default)
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-secondary);cursor:pointer;">
+              <input type="radio" name="basemap" value="google" style="accent-color:var(--teal-400);cursor:pointer;" />
+              🌍 Google Maps Hybrid
+            </label>
+          </div>
+        </div>
+
+        <!-- Bing Aerial Imagery -->
+        <div class="layer-item active" id="layer-imagery" draggable="true" data-layer="imagery">
+          <div class="layer-header">
+            <span class="layer-drag-handle" aria-hidden="true">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M20 9H4v2h16V9zM4 15h16v-2H4v2z"/></svg>
+            </span>
+            <div class="layer-icon" style="background:rgba(46,168,224,0.15);">🛰️</div>
+            <div class="layer-info">
+              <div class="layer-name">Base Imagery (visibility)</div>
+              <div class="layer-type">Bing · Google · toggle on/off</div>
+            </div>
+            <span class="layer-status-dot"></span>
+            <label class="toggle" aria-label="Toggle Bing Aerial Imagery">
+              <input type="checkbox" checked id="toggle-imagery" />
+              <span class="toggle-slider"></span>
+            </label>
+            <button class="layer-expand-btn" aria-label="Expand layer options">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>
+            </button>
+          </div>
+          <div class="layer-controls">
+            <div class="opacity-control">
+              <div class="opacity-label">
+                <span>Opacity</span>
+                <span class="opacity-value" id="imagery-opacity-val">100%</span>
+              </div>
+              <input type="range" class="range-slider" min="0" max="100" value="100" id="slider-imagery" aria-label="Imagery opacity" />
+            </div>
+          </div>
+        </div>
+
+        <!-- World Terrain -->
+        <div class="layer-item active" id="layer-terrain" draggable="true" data-layer="terrain">
+          <div class="layer-header">
+            <span class="layer-drag-handle" aria-hidden="true">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M20 9H4v2h16V9zM4 15h16v-2H4v2z"/></svg>
+            </span>
+            <div class="layer-icon" style="background:rgba(20,200,204,0.15);">🏔️</div>
+            <div class="layer-info">
+              <div class="layer-name">Cesium World Terrain</div>
+              <div class="layer-type">Terrain · Cesium Ion</div>
+            </div>
+            <span class="layer-status-dot"></span>
+            <label class="toggle" aria-label="Toggle World Terrain">
+              <input type="checkbox" checked id="toggle-terrain" />
+              <span class="toggle-slider"></span>
+            </label>
+            <button class="layer-expand-btn" aria-label="Expand layer options">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>
+            </button>
+          </div>
+          <div class="layer-controls">
+            <div style="font-size:12px;color:var(--text-muted);background:var(--bg-glass);padding:8px;border-radius:6px;">
+              Terrain exaggeration and detail settings are managed via the Cesium Ion asset panel.
+            </div>
+          </div>
+        </div>
+
+        <div class="layer-section-label" style="margin-top:8px;">3D Layers</div>
+
+        <!-- OSM Buildings -->
+        <div class="layer-item" id="layer-buildings" draggable="true" data-layer="buildings">
+          <div class="layer-header">
+            <span class="layer-drag-handle" aria-hidden="true">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M20 9H4v2h16V9zM4 15h16v-2H4v2z"/></svg>
+            </span>
+            <div class="layer-icon" style="background:rgba(255,180,50,0.15);">🏙️</div>
+            <div class="layer-info">
+              <div class="layer-name">OSM Buildings</div>
+              <div class="layer-type">3D Tileset · Cesium Ion #96188</div>
+            </div>
+            <span class="layer-status-dot"></span>
+            <label class="toggle" aria-label="Toggle OSM Buildings">
+              <input type="checkbox" id="toggle-buildings" />
+              <span class="toggle-slider"></span>
+            </label>
+            <button class="layer-expand-btn" aria-label="Expand layer options">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>
+            </button>
+          </div>
+          <div class="layer-controls">
+            <div class="opacity-control">
+              <div class="opacity-label">
+                <span>Opacity</span>
+                <span class="opacity-value" id="buildings-opacity-val">100%</span>
+              </div>
+              <input type="range" class="range-slider" min="0" max="100" value="100" id="slider-buildings" aria-label="Buildings opacity" />
+            </div>
+          </div>
+        </div>
+
+        <!-- SeaBreeze KML Data (Ion Asset 4599391) -->
+        <div class="layer-item active" id="layer-customtileset" draggable="true" data-layer="customtileset">
+          <div class="layer-header">
+            <span class="layer-drag-handle" aria-hidden="true">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M20 9H4v2h16V9zM4 15h16v-2H4v2z"/></svg>
+            </span>
+            <div class="layer-icon" style="background:rgba(20,200,150,0.15);">🗺️</div>
+            <div class="layer-info">
+              <div class="layer-name">SeaBreeze Data</div>
+              <div class="layer-type">KML · Cesium Ion #4599391</div>
+            </div>
+            <span class="layer-status-dot"></span>
+            <label class="toggle" aria-label="Toggle SeaBreeze Data">
+              <input type="checkbox" checked id="toggle-customtileset" />
+              <span class="toggle-slider"></span>
+            </label>
+            <button class="layer-expand-btn" aria-label="Expand layer options">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>
+            </button>
+          </div>
+          <div class="layer-controls">
+            <div class="opacity-control">
+              <div class="opacity-label">
+                <span>Opacity</span>
+                <span class="opacity-value" id="customtileset-opacity-val">100%</span>
+              </div>
+              <input type="range" class="range-slider" min="0" max="100" value="100" id="slider-customtileset" aria-label="Custom tileset opacity" />
+            </div>
+          </div>
+        </div>
+
+        <div class="layer-section-label" style="margin-top:8px;">Overlays</div>
+
+        <!-- Night Lights -->
+        <div class="layer-item" id="layer-nightlights" draggable="true" data-layer="nightlights">
+          <div class="layer-header">
+            <span class="layer-drag-handle" aria-hidden="true">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M20 9H4v2h16V9zM4 15h16v-2H4v2z"/></svg>
+            </span>
+            <div class="layer-icon" style="background:rgba(150,100,255,0.15);">🌃</div>
+            <div class="layer-info">
+              <div class="layer-name">Earth at Night</div>
+              <div class="layer-type">WMS Overlay · NASA</div>
+            </div>
+            <span class="layer-status-dot"></span>
+            <label class="toggle" aria-label="Toggle Earth at Night">
+              <input type="checkbox" id="toggle-nightlights" />
+              <span class="toggle-slider"></span>
+            </label>
+            <button class="layer-expand-btn" aria-label="Expand layer options">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>
+            </button>
+          </div>
+          <div class="layer-controls">
+            <div class="opacity-control">
+              <div class="opacity-label">
+                <span>Opacity</span>
+                <span class="opacity-value" id="nightlights-opacity-val">70%</span>
+              </div>
+              <input type="range" class="range-slider" min="0" max="100" value="70" id="slider-nightlights" aria-label="Night lights opacity" />
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Tab Content: Info -->
+      <div class="sidebar-content hidden" id="tab-info" role="tabpanel">
+        <div class="info-panel">
+          <div class="info-card">
+            <div class="info-card-title">Globe Statistics</div>
+            <div class="info-stat-grid">
+              <div class="info-stat">
+                <span class="info-stat-val" id="stat-zoom">—</span>
+                <span class="info-stat-lbl">Altitude km</span>
+              </div>
+              <div class="info-stat">
+                <span class="info-stat-val" id="stat-layers">4</span>
+                <span class="info-stat-lbl">Active Layers</span>
+              </div>
+              <div class="info-stat">
+                <span class="info-stat-val" id="stat-fps">60</span>
+                <span class="info-stat-lbl">FPS</span>
+              </div>
+              <div class="info-stat">
+                <span class="info-stat-val">3D</span>
+                <span class="info-stat-lbl">Scene Mode</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="info-card">
+            <div class="info-card-title">Cesium Ion</div>
+            <div style="font-size:13px;color:var(--text-secondary);line-height:1.7;">
+              <p>Connected to Cesium Ion with <span style="color:var(--teal-400)">your access token</span>.</p>
+              <p style="margin-top:8px;">Base imagery: <strong>Bing</strong> or <strong>Google Maps</strong> (select in Layers panel).</p>
+            </div>
+          </div>
+
+          <div class="info-card">
+            <div class="info-card-title">Platform</div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <div style="display:flex;justify-content:space-between;font-size:12px;">
+                <span style="color:var(--text-muted)">CesiumJS</span>
+                <span class="badge badge-teal">1.119</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;">
+                <span style="color:var(--text-muted)">Terrain</span>
+                <span class="badge badge-ocean">World Terrain</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Content: Legend -->
+      <div class="sidebar-content hidden" id="tab-legend" role="tabpanel">
+        <div class="info-panel">
+          <div class="info-card">
+            <div class="info-card-title">Map Legend</div>
+            <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px;">
+              <div style="display:flex;align-items:center;gap:10px;font-size:13px;">
+                <span style="width:28px;height:14px;background:linear-gradient(90deg,#0f3d63,#2ea8e0);border-radius:3px;display:inline-block;"></span>
+                <span style="color:var(--text-secondary);">Ocean depth</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;font-size:13px;">
+                <span style="width:28px;height:14px;background:linear-gradient(90deg,#166534,#4ade80);border-radius:3px;display:inline-block;"></span>
+                <span style="color:var(--text-secondary);">Vegetation</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;font-size:13px;">
+                <span style="width:28px;height:14px;background:linear-gradient(90deg,#78350f,#fbbf24);border-radius:3px;display:inline-block;"></span>
+                <span style="color:var(--text-secondary);">Elevation high</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:10px;font-size:13px;">
+                <span style="width:28px;height:14px;background:rgba(255,180,50,0.8);border-radius:3px;display:inline-block;"></span>
+                <span style="color:var(--text-secondary);">3D Buildings</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- ─── MAP AREA ──────────────────────────────────── -->
+    <div style="flex:1;position:relative;overflow:hidden;">
+
+      <!-- Loading overlay -->
+      <div class="map-loading" id="map-loading">
+        <div class="loading-logo">
+          <div class="loading-logo-icon">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M3.5 18.5c1.5 0 2.5-.5 3.5-1s2-1 3.5-1 2.5.5 3.5 1 2 1 3.5 1 2.5-.5 3.5-1v2c-1 .5-2 1-3.5 1s-2.5-.5-3.5-1-2-1-3.5-1-2.5.5-3.5 1-2 1-3.5 1v-2c1-.5 2-1 3.5-1z"/>
+              <path d="M3.5 14c1.5 0 2.5.5 3.5 1s2 1 3.5 1 2.5-.5 3.5-1 2-1 3.5-1 2.5.5 3.5 1v-2c-1-.5-2-1-3.5-1s-2.5.5-3.5 1-2 1-3.5 1-2.5-.5-3.5-1-2-1-3.5-1v2c1 .5 2 1 3.5 1z"/>
+            </svg>
+          </div>
+          <span class="loading-logo-text">SeaBreeze</span>
+        </div>
+        <div class="loading-progress-wrap">
+          <div class="loading-progress-bar">
+            <div class="loading-progress-fill" id="loading-progress"></div>
+          </div>
+          <span class="loading-text" id="loading-status">Initializing Cesium...</span>
+        </div>
+      </div>
+
+      <!-- Sidebar open float button (when sidebar is closed) -->
+      <button class="sidebar-toggle-float" id="sidebar-open-btn" aria-label="Open layer panel" data-tooltip="Layers">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/>
+        </svg>
+      </button>
+
+      <!-- Cesium Map -->
+      <div id="cesium-container"></div>
+
+      <!-- Search Bar -->
+      <div class="map-search" id="map-search">
+        <div class="map-search-inner">
+          <span class="search-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+            </svg>
+          </span>
+          <input
+            type="text"
+            id="search-input"
+            placeholder="Search locations, addresses, coordinates..."
+            autocomplete="off"
+            spellcheck="false"
+            aria-label="Search locations"
+            aria-autocomplete="list"
+            aria-controls="search-results-list"
+          />
+          <button class="search-clear-btn hidden" id="search-clear" aria-label="Clear search">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+          </button>
+        </div>
+        <div class="search-results hidden" id="search-results" role="listbox" aria-label="Search results">
+          <div class="search-results-list" id="search-results-list"></div>
+        </div>
+      </div>
+
+      <!-- Map Controls (zoom + fullscreen) -->
+      <div class="map-controls">
+
+        <div class="map-control-group">
+          <button class="map-ctrl-btn" id="map-zoom-in" data-tooltip="Zoom In" aria-label="Zoom in" style="font-size:22px;font-weight:300;">+</button>
+          <button class="map-ctrl-btn" id="map-zoom-out" data-tooltip="Zoom Out" aria-label="Zoom out" style="font-size:22px;font-weight:300;">−</button>
+        </div>
+
+        <div class="map-control-group" style="margin-top:4px;">
+          <button class="map-ctrl-btn" id="map-home" data-tooltip="Fly Home" aria-label="Fly to home">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+          </button>
+          <button class="map-ctrl-btn" id="map-fullscreen" data-tooltip="Fullscreen" aria-label="Toggle fullscreen">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Compass SVG -->
+      <div class="map-compass" id="map-compass" title="Click to reset north">
+        <svg viewBox="0 0 44 44" width="44" height="44" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="22" cy="22" r="20" fill="rgba(7,24,40,0.8)" stroke="rgba(46,168,224,0.3)" stroke-width="1.5"/>
+          <polygon points="22,6 18,22 22,19 26,22" fill="#ef4444"/>
+          <polygon points="22,38 18,22 22,25 26,22" fill="rgba(255,255,255,0.6)"/>
+          <circle cx="22" cy="22" r="3" fill="rgba(46,168,224,0.6)"/>
+          <text x="22" y="4" text-anchor="middle" fill="rgba(255,255,255,0.5)" font-size="5" font-family="sans-serif" font-weight="bold">N</text>
+        </svg>
+      </div>
+
+      <!-- Coordinates display -->
+      <div class="map-coordinates" id="map-coordinates">
+        <span id="coords-text">Move cursor over map</span>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<!-- Toast container -->
+<div id="toast-container" aria-live="polite"></div>
+
+<!-- Scripts -->
+<script src="js/utils.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/search.js"></script>
+<script src="js/layers.js"></script>
+<script src="js/map.js"></script>
+
+</body>
+</html>
