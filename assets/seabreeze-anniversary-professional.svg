@@ -1,0 +1,42 @@
+<svg width="3200" height="1100" viewBox="0 0 3200 1100" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
+  <title id="title">Sea Breeze 20th anniversary logo</title>
+  <desc id="desc">Dark navy 20th anniversary mark with Sea Breeze wordmark and EST. 2006.</desc>
+  <defs>
+    <style>
+      .navy { fill: #06264a; }
+      .navy-stroke { stroke: #06264a; }
+      .ring-text { fill: #ffffff; font-family: Arial, Helvetica, sans-serif; font-weight: 800; font-size: 58px; letter-spacing: 9px; }
+      .years { fill: #06264a; font-family: Arial, Helvetica, sans-serif; font-weight: 800; font-size: 68px; letter-spacing: 2px; }
+      .wordmark { fill: #06264a; font-family: Georgia, "Times New Roman", serif; font-size: 245px; font-weight: 400; letter-spacing: 28px; }
+      .est { fill: #06264a; font-family: Arial, Helvetica, sans-serif; font-weight: 800; font-size: 96px; letter-spacing: 18px; }
+    </style>
+  </defs>
+
+  <g id="anniversary-mark">
+    <text class="navy" x="92" y="656" font-family="Arial Black, Arial, Helvetica, sans-serif" font-size="560" font-weight="900" letter-spacing="-42">2</text>
+
+    <circle cx="657" cy="430" r="257" class="navy-stroke" stroke-width="104"/>
+    <circle cx="657" cy="430" r="170" fill="transparent"/>
+    <path d="M 830 688 L 1050 395" class="navy-stroke" stroke-width="36" stroke-linecap="square"/>
+
+    <text class="ring-text" x="452" y="573" text-anchor="middle" transform="rotate(-68 452 573)">A</text>
+    <text class="ring-text" x="422" y="516" text-anchor="middle" transform="rotate(-54.4 422 516)">N</text>
+    <text class="ring-text" x="408" y="452" text-anchor="middle" transform="rotate(-40.8 408 452)">N</text>
+    <text class="ring-text" x="411" y="386" text-anchor="middle" transform="rotate(-27.2 411 386)">I</text>
+    <text class="ring-text" x="430" y="324" text-anchor="middle" transform="rotate(-13.6 430 324)">V</text>
+    <text class="ring-text" x="465" y="269" text-anchor="middle" transform="rotate(0 465 269)">E</text>
+    <text class="ring-text" x="514" y="225" text-anchor="middle" transform="rotate(13.6 514 225)">R</text>
+    <text class="ring-text" x="571" y="195" text-anchor="middle" transform="rotate(27.2 571 195)">S</text>
+    <text class="ring-text" x="635" y="181" text-anchor="middle" transform="rotate(40.8 635 181)">A</text>
+    <text class="ring-text" x="700" y="184" text-anchor="middle" transform="rotate(54.4 700 184)">R</text>
+    <text class="ring-text" x="763" y="203" text-anchor="middle" transform="rotate(68 763 203)">Y</text>
+    <text class="years" x="657" y="463" text-anchor="middle">YEARS</text>
+  </g>
+
+  <g id="wordmark">
+    <text class="wordmark" x="1125" y="555">SEA BREEZE</text>
+    <line x1="1305" y1="821" x2="1845" y2="821" class="navy-stroke" stroke-width="7" stroke-linecap="square"/>
+    <text class="est" x="2210" y="848" text-anchor="middle">EST. 2006</text>
+    <line x1="2585" y1="821" x2="3125" y2="821" class="navy-stroke" stroke-width="7" stroke-linecap="square"/>
+  </g>
+</svg>

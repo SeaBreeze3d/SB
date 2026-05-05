@@ -20,7 +20,7 @@
   async function geocode(query) {
     const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=6&addressdetails=1`;
     const res = await fetch(url, {
-      headers: { 'Accept-Language': 'en', 'User-Agent': 'SeaBreeze-GeoApp/1.0' }
+      headers: { 'Accept-Language': 'en' }
     });
     if (!res.ok) throw new Error('Geocoding request failed');
     return res.json();
@@ -36,8 +36,8 @@
     }
 
     items.forEach(item => {
-      const name    = item.name || item.display_name.split(',')[0];
-      const sub     = item.display_name;
+      const sub     = item.display_name || 'Unknown location';
+      const name    = item.name || sub.split(',')[0];
       const lat     = parseFloat(item.lat);
       const lon     = parseFloat(item.lon);
       const typeIcon = getTypeIcon(item.type, item.class);
@@ -104,9 +104,10 @@
 
   // ─── Helpers ────────────────────────────────────────────
   function escapeHtml(str) {
-    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   }
   function truncate(str, n) {
+    str = String(str);
     return str.length > n ? str.slice(0, n) + '…' : str;
   }
 

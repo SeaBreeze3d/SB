@@ -44,6 +44,7 @@ Note: some browsers restrict `fetch()` for local files (CORS), so a local server
 
 | Email                     | Password       | Role                |
 |---------------------------|----------------|---------------------|
+| `mammadov.zaur@seabreeze.az` | any (≥4 chars) | Geospatial Analyst  |
 | `jane.doe@seabreeze.io`   | any (≥4 chars) | Geospatial Analyst  |
 | `demo@seabreeze.io`       | any (≥4 chars) | Viewer              |
 

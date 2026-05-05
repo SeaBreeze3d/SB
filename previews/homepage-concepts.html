@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sea Breeze Homepage Concepts</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, Arial, sans-serif;
+      background: #07111d;
+      color: #fff;
+    }
+    .concept {
+      width: 1440px;
+      height: 900px;
+      position: relative;
+      overflow: hidden;
+      background: #061525;
+    }
+    .concept + .concept { margin-top: 40px; }
+    .brand {
+      position: absolute;
+      left: 56px;
+      top: 38px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      z-index: 5;
+    }
+    .mark {
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #20c6ff, #0f6fb7);
+      font-weight: 900;
+      box-shadow: 0 14px 40px rgba(32, 198, 255, .35);
+    }
+    .brand strong {
+      display: block;
+      font-size: 20px;
+      letter-spacing: .08em;
+    }
+    .brand span {
+      display: block;
+      margin-top: 2px;
+      color: rgba(255,255,255,.62);
+      font-size: 12px;
+    }
+    .nav {
+      position: absolute;
+      right: 56px;
+      top: 46px;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      color: rgba(255,255,255,.74);
+      font-size: 14px;
+    }
+    .nav button {
+      border: 0;
+      border-radius: 8px;
+      padding: 12px 20px;
+      color: white;
+      background: #16a8e7;
+      font: inherit;
+    }
+    .hero-copy {
+      position: absolute;
+      z-index: 4;
+      left: 58px;
+      top: 165px;
+      width: 560px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 76px;
+      line-height: .94;
+      letter-spacing: 0;
+      font-weight: 900;
+    }
+    h1 span { color: #21c8ff; }
+    p {
+      margin: 26px 0 0;
+      max-width: 520px;
+      color: rgba(255,255,255,.78);
+      font-size: 19px;
+      line-height: 1.6;
+    }
+    .cta {
+      margin-top: 34px;
+      display: flex;
+      gap: 14px;
+    }
+    .cta a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 52px;
+      padding: 0 24px;
+      border-radius: 8px;
+      text-decoration: none;
+      color: white;
+      font-weight: 700;
+    }
+    .primary { background: linear-gradient(135deg, #1dc4ff, #0875c8); }
+    .secondary { border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.06); }
+    .glass {
+      border: 1px solid rgba(157, 221, 255, .2);
+      background: rgba(9, 30, 48, .66);
+      box-shadow: 0 24px 70px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.08);
+      backdrop-filter: blur(20px);
+      border-radius: 8px;
+    }
+    .stats {
+      position: absolute;
+      left: 56px;
+      bottom: 52px;
+      width: 720px;
+      z-index: 5;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 24px 28px;
+      gap: 20px;
+    }
+    .stats b {
+      display: block;
+      color: #25c8ff;
+      font-size: 30px;
+      line-height: 1;
+    }
+    .stats small {
+      display: block;
+      margin-top: 8px;
+      color: rgba(255,255,255,.64);
+      font-size: 13px;
+    }
+    .login {
+      position: absolute;
+      right: 78px;
+      top: 250px;
+      width: 380px;
+      z-index: 5;
+      padding: 34px;
+    }
+    .login h2 {
+      margin: 0 0 24px;
+      font-size: 34px;
+      line-height: 1.1;
+    }
+    .login label {
+      display: block;
+      margin: 18px 0 8px;
+      color: rgba(255,255,255,.82);
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .login input {
+      width: 100%;
+      height: 48px;
+      border-radius: 8px;
+      border: 1px solid rgba(151, 207, 237, .24);
+      background: rgba(0, 20, 36, .35);
+      color: white;
+      padding: 0 14px;
+      outline: none;
+    }
+    .login .submit {
+      margin-top: 24px;
+      width: 100%;
+      height: 52px;
+      border: 0;
+      border-radius: 8px;
+      color: white;
+      background: linear-gradient(135deg, #21bbf7, #0b83cc);
+      font-size: 16px;
+      font-weight: 800;
+    }
+    .map-grid {
+      position: absolute;
+      inset: 0;
+      opacity: .34;
+      background-image:
+        linear-gradient(rgba(37,200,255,.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(37,200,255,.12) 1px, transparent 1px);
+      background-size: 64px 64px;
+      mask-image: radial-gradient(circle at 68% 48%, #000 0, transparent 58%);
+    }
+    .rings {
+      position: absolute;
+      right: 155px;
+      top: 145px;
+      width: 760px;
+      height: 760px;
+      border-radius: 50%;
+      border: 1px solid rgba(40,204,255,.4);
+      box-shadow: inset 0 0 90px rgba(32,198,255,.14), 0 0 90px rgba(32,198,255,.12);
+    }
+    .rings::before,
+    .rings::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(32,198,255,.28);
+    }
+    .rings::before { inset: 90px; }
+    .rings::after { inset: 180px; }
+    .island {
+      position: absolute;
+      right: 230px;
+      top: 212px;
+      width: 610px;
+      height: 470px;
+      border-radius: 50%;
+      background:
+        radial-gradient(ellipse at 55% 45%, rgba(255,255,255,.85) 0 3%, transparent 4%),
+        radial-gradient(ellipse at 48% 48%, #0e6f8d 0 24%, #0b3953 25% 35%, transparent 37%),
+        conic-gradient(from -30deg, transparent 0 12%, #d9c492 13% 18%, #f4e7bf 19% 22%, transparent 23% 100%);
+      transform: rotate(-18deg);
+      filter: drop-shadow(0 28px 70px rgba(0,0,0,.45));
+    }
+    .towers {
+      position: absolute;
+      right: 330px;
+      top: 265px;
+      display: grid;
+      grid-template-columns: repeat(7, 22px);
+      align-items: end;
+      gap: 11px;
+      transform: rotate(-18deg);
+    }
+    .tower {
+      width: 22px;
+      border-radius: 7px 7px 2px 2px;
+      background: linear-gradient(180deg, #f2dec0, #6c8390);
+      box-shadow: 0 0 18px rgba(255,255,255,.22);
+    }
+    .panel {
+      position: absolute;
+      z-index: 5;
+      width: 300px;
+      padding: 18px;
+    }
+    .panel h3 { margin: 0; font-size: 15px; }
+    .panel p { margin-top: 8px; font-size: 13px; line-height: 1.4; color: rgba(255,255,255,.58); }
+    .line {
+      height: 8px;
+      margin-top: 14px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #25c8ff 68%, rgba(255,255,255,.12) 68%);
+    }
+    .concept-a {
+      background:
+        radial-gradient(circle at 68% 44%, rgba(29,196,255,.22), transparent 34%),
+        linear-gradient(180deg, #071b2e, #020b13 78%);
+    }
+    .concept-b {
+      background:
+        linear-gradient(90deg, rgba(2,13,22,.92) 0 30%, rgba(2,13,22,.38) 58%, rgba(2,13,22,.82) 100%),
+        radial-gradient(circle at 55% 42%, #0d5b79, transparent 25%),
+        linear-gradient(160deg, #06233a, #04101d);
+    }
+    .concept-b .hero-copy { top: 128px; }
+    .concept-b h1 { font-size: 66px; }
+    .dashboard {
+      position: absolute;
+      right: 56px;
+      top: 130px;
+      width: 650px;
+      height: 615px;
+      z-index: 4;
+      padding: 22px;
+    }
+    .dash-map {
+      height: 370px;
+      border-radius: 8px;
+      background:
+        radial-gradient(circle at 54% 44%, rgba(37,200,255,.24), transparent 18%),
+        linear-gradient(35deg, transparent 0 48%, rgba(37,200,255,.35) 49%, transparent 51%),
+        linear-gradient(115deg, transparent 0 36%, rgba(17,230,178,.28) 37%, transparent 39%),
+        #0a2034;
+      border: 1px solid rgba(255,255,255,.1);
+      position: relative;
+      overflow: hidden;
+    }
+    .dash-map::before {
+      content: "";
+      position: absolute;
+      inset: 34px 70px;
+      border: 2px solid #19c4ff;
+      border-radius: 50%;
+      transform: rotate(-18deg);
+      box-shadow: 0 0 34px rgba(25,196,255,.4);
+    }
+    .dash-bottom {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 18px;
+      margin-top: 18px;
+    }
+    .dash-card {
+      height: 180px;
+      border-radius: 8px;
+      background: rgba(255,255,255,.055);
+      border: 1px solid rgba(255,255,255,.1);
+      padding: 18px;
+    }
+    .bars {
+      display: flex;
+      align-items: end;
+      gap: 11px;
+      height: 95px;
+      margin-top: 18px;
+    }
+    .bars i {
+      width: 26px;
+      border-radius: 6px 6px 0 0;
+      background: linear-gradient(180deg, #25c8ff, #116ca7);
+    }
+    .concept-c {
+      background:
+        linear-gradient(90deg, #04101b 0 38%, rgba(4,16,27,.44) 60%, #04101b 100%),
+        radial-gradient(circle at 72% 42%, rgba(44,205,255,.26), transparent 32%),
+        #04101b;
+    }
+    .concept-c .hero-copy {
+      top: 145px;
+      width: 640px;
+    }
+    .concept-c h1 { font-size: 82px; }
+    .layer-stack {
+      position: absolute;
+      right: 80px;
+      top: 178px;
+      width: 560px;
+      height: 560px;
+      z-index: 3;
+      perspective: 900px;
+    }
+    .layer {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 190px;
+      border-radius: 8px;
+      border: 1px solid rgba(37,200,255,.25);
+      background:
+        linear-gradient(35deg, transparent 0 47%, rgba(37,200,255,.55) 48%, transparent 50%),
+        linear-gradient(110deg, transparent 0 42%, rgba(30,221,170,.3) 43%, transparent 45%),
+        rgba(13, 43, 67, .75);
+      transform: rotateX(58deg) rotateZ(-19deg);
+      box-shadow: 0 28px 70px rgba(0,0,0,.28);
+    }
+    .layer:nth-child(1) { top: 0; }
+    .layer:nth-child(2) { top: 118px; opacity: .82; }
+    .layer:nth-child(3) { top: 236px; opacity: .68; }
+    .modules {
+      position: absolute;
+      left: 56px;
+      bottom: 52px;
+      z-index: 5;
+      width: 600px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .module {
+      height: 104px;
+      padding: 18px;
+    }
+    .module b {
+      display: block;
+      color: #25c8ff;
+      font-size: 22px;
+    }
+    .module span {
+      display: block;
+      margin-top: 8px;
+      color: rgba(255,255,255,.64);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+  </style>
+</head>
+<body>
+  <section class="concept concept-a" id="concept-a">
+    <div class="map-grid"></div>
+    <div class="rings"></div>
+    <div class="island"></div>
+    <div class="towers">
+      <i class="tower" style="height:78px"></i><i class="tower" style="height:118px"></i><i class="tower" style="height:92px"></i>
+      <i class="tower" style="height:150px"></i><i class="tower" style="height:108px"></i><i class="tower" style="height:132px"></i><i class="tower" style="height:86px"></i>
+    </div>
+    <div class="brand"><div class="mark">SB</div><div><strong>SEA BREEZE</strong><span>Geospatial Intelligence</span></div></div>
+    <nav class="nav"><span>Platform</span><span>Infrastructure</span><span>Analytics</span><button>Sign In</button></nav>
+    <div class="hero-copy">
+      <h1>Explore<br><span>Sea Breeze</span><br>From Above</h1>
+      <p>Unify 3D city models, utility networks and live infrastructure data inside one immersive geospatial command center.</p>
+      <div class="cta"><a class="primary" href="#">Open Platform</a><a class="secondary" href="#">View Layers</a></div>
+    </div>
+    <div class="stats glass">
+      <div><b>1,250+</b><small>3D Buildings</small></div><div><b>350 km</b><small>Utility Networks</small></div>
+      <div><b>6</b><small>Infrastructure Systems</small></div><div><b>99.9%</b><small>Data Accuracy</small></div>
+    </div>
+    <form class="login glass"><h2>Welcome<br>Back</h2><label>Email</label><input placeholder="your@email.com"><label>Password</label><input placeholder="password"><button class="submit">Sign In</button></form>
+  </section>
+
+  <section class="concept concept-b" id="concept-b">
+    <div class="brand"><div class="mark">SB</div><div><strong>SEA BREEZE</strong><span>Digital Twin Platform</span></div></div>
+    <nav class="nav"><span>Overview</span><span>Systems</span><span>Reports</span><button>Launch</button></nav>
+    <div class="hero-copy">
+      <h1>Urban intelligence<br><span>for coastal cities</span></h1>
+      <p>A quieter, dashboard-first homepage for operators who need fast access to maps, layers, alerts and infrastructure performance.</p>
+      <div class="cta"><a class="primary" href="#">Enter Dashboard</a><a class="secondary" href="#">See Demo</a></div>
+    </div>
+    <div class="dashboard glass">
+      <div class="dash-map"></div>
+      <div class="dash-bottom">
+        <div class="dash-card"><strong>Network Health</strong><div class="bars"><i style="height:45px"></i><i style="height:74px"></i><i style="height:58px"></i><i style="height:104px"></i><i style="height:82px"></i><i style="height:66px"></i></div></div>
+        <div class="dash-card"><strong>Live Layers</strong><p>Buildings, electricity, gas, water, telecom and drainage in one view.</p></div>
+      </div>
+    </div>
+    <div class="panel glass" style="left:58px;bottom:60px"><h3>Real-time Infrastructure</h3><p>Monitor active systems from one operational workspace.</p><div class="line"></div></div>
+  </section>
+
+  <section class="concept concept-c" id="concept-c">
+    <div class="brand"><div class="mark">SB</div><div><strong>SEA BREEZE</strong><span>Infrastructure Intelligence</span></div></div>
+    <nav class="nav"><span>Layers</span><span>Models</span><span>Security</span><button>Sign In</button></nav>
+    <div class="layer-stack"><div class="layer"></div><div class="layer"></div><div class="layer"></div></div>
+    <div class="hero-copy">
+      <h1>Every layer<br><span>of the city</span><br>in sync</h1>
+      <p>A premium technical look built around stacked GIS layers, clean login access, and strong enterprise positioning.</p>
+      <div class="cta"><a class="primary" href="#">Start Mapping</a><a class="secondary" href="#">Infrastructure View</a></div>
+    </div>
+    <div class="modules">
+      <div class="module glass"><b>3D</b><span>City and building models</span></div>
+      <div class="module glass"><b>IoT</b><span>Live network telemetry</span></div>
+      <div class="module glass"><b>GIS</b><span>Layered spatial analytics</span></div>
+    </div>
+    <form class="login glass"><h2>Secure<br>Access</h2><label>Email</label><input placeholder="your@email.com"><label>Password</label><input placeholder="password"><button class="submit">Sign In</button></form>
+  </section>
+</body>
+</html>

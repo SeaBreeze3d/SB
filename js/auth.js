@@ -11,13 +11,29 @@ const MOCK_USERS = [
     id: 'user-1',
     name: 'Zaur Mammadov',
     email: 'mammadov.zaur@seabreeze.az',
-    password: 'Zaur1234!',
+    password: null,
     role: 'Geospatial Analyst',
     initials: 'ZM',
   },
+  {
+    id: 'user-2',
+    name: 'Jane Doe',
+    email: 'jane.doe@seabreeze.io',
+    password: null,
+    role: 'Geospatial Analyst',
+    initials: 'JD',
+  },
+  {
+    id: 'user-3',
+    name: 'Demo Viewer',
+    email: 'demo@seabreeze.io',
+    password: null,
+    role: 'Viewer',
+    initials: 'DV',
+  },
 ];
 
-// Any non-empty password works for mock auth
+// Any password with 4+ characters works for mock auth
 const AUTH_KEY = 'sb_auth_user';
 const SESSION_TIMEOUT_MS = 8 * 60 * 60 * 1000; // 8 hours
 
@@ -43,12 +59,13 @@ const Auth = {
     if (!user) {
       return { user: null, error: 'No account found with that email address.' };
     }
-    if (password !== user.password) {
-      return { user: null, error: 'Invalid password. Please try again.' };
+    if (password.length < 4) {
+      return { user: null, error: 'Password must be at least 4 characters.' };
     }
 
     // Store session
-    const session = { ...user, loginAt: Date.now() };
+    const { password: _password, ...publicUser } = user;
+    const session = { ...publicUser, loginAt: Date.now() };
     Storage.set(AUTH_KEY, session);
     this.currentUser = session;
 
@@ -160,9 +177,7 @@ const Auth = {
         return;
       }
 
-      // Success
-      Toast.success(`Welcome back, ${user.name.split(' ')[0]}!`);
-      setTimeout(() => { window.location.href = 'app.html'; }, 600);
+      window.location.href = 'app.html';
     });
   }
 
